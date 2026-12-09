@@ -26,6 +26,7 @@ function denyHelp(){
 }
 
 async function setupSheet(){
+  try{localStorage.setItem('hd_setup_seen','1')}catch(e){}
   const p=platform(),inst=isInstalled(),st=await pushState();
   const inapp=p==='kakao'||p==='inapp';
   const s1=inst?'done':'todo';
@@ -58,7 +59,7 @@ maybeAskPush=async function(){
   if(!me)return;
   const inst=isInstalled();const st=await pushState();
   if(st==='off'&&Notification.permission==='granted'){enablePush();return}
-  if(inst&&(st==='on'||st==='denied'||st==='unsupported'))return;
+  if(st==='on'||(inst&&(st==='denied'||st==='unsupported')))return; // 설정을 마쳤으면 다시 안 띄워요
   let after=false,laterI=0,laterP=null;
   try{after=localStorage.getItem('hd_install_after_join')==='1';localStorage.removeItem('hd_install_after_join');laterI=+localStorage.getItem('hd_install_later')||0;laterP=localStorage.getItem(PUSH_ASK_KEY)}catch(e){}
   if(!inst&&st==='on'&&!after&&(!laterI||Date.now()-laterI<7*864e5))return;
@@ -66,6 +67,7 @@ maybeAskPush=async function(){
   if(after)show=true;                                                     // 가입·로그인 직후
   else if(inst&&st==='off'&&laterP!=='done'&&!(laterP&&Date.now()-+laterP<3*864e5))show=true; // 설치한 앱 첫 실행
   else if(!inst&&laterI&&Date.now()-laterI>=7*864e5)show=true;           // 나중에 → 7일 뒤 다시
+  else{let seen=null;try{seen=localStorage.getItem('hd_setup_seen')}catch(e){}if(!seen&&!laterI&&!laterP)show=true} // 기존 회원: 한 번은 안내
   if(show)setTimeout(()=>{if(!$('#sheet').classList.contains('on'))setupSheet()},1200);
 };
 
