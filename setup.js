@@ -31,7 +31,7 @@ async function setupSheet(){
   const inapp=p==='kakao'||p==='inapp';
   const s1=inst?'done':'todo';
   // 알림 단계
-  let s2='todo',s2txt='앱을 닫아 둬도 새 채팅·가격 제안·댓글을 휴대폰 알림으로 받아요.',s2btn='<button class="btn sm" data-a="push">켜기</button>',s2how='';
+  let s2='todo',s2txt='앱을 닫아 둬도 새 채팅·가격 제안·댓글, 새로 올라온 물건·나눔 소식을 휴대폰으로 받아요.',s2btn='<button class="btn sm" data-a="push">켜기</button>',s2how='';
   if(st==='on'){s2='done';s2btn='<span class="ok">✓ 완료</span>'}
   else if(st==='install'){s2='wait';s2btn='';s2how='아이폰은 <b>1번을 먼저</b> 하고, 홈 화면의 한인동네 아이콘으로 열어서 로그인하면 여기서 켤 수 있어요.'}
   else if(inapp||st==='unsupported'){s2='wait';s2btn='';s2how=inapp?'카톡 안에서는 알림을 켤 수 없어요. 1번에서 <b>사파리·크롬으로 열기</b>를 먼저 해 주세요.':'이 브라우저는 알림을 지원하지 않아요. 크롬이나 사파리로 열어 주세요.'}

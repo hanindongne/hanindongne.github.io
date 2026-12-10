@@ -7,6 +7,7 @@
 .pushsheet .big{font-size:44px;text-align:center;margin:6px 0 4px}
 .pushsheet h3{text-align:center}
 .pushsheet p{color:var(--sub);text-align:center;line-height:1.55;margin:6px 8px 16px;font-size:15px}
+.pushcard{flex-wrap:wrap}.pushcard .npt{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 0 36px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;font-weight:600}.pushcard .npt input{width:18px;height:18px;accent-color:var(--jade)}.pushcard .npt span{flex-basis:100%;font-weight:400;color:var(--faint);font-size:12.5px;margin-left:24px}
 .pushsheet .later{display:block;margin:10px auto 0;font-size:14px;color:var(--faint)}
 `;document.head.appendChild(s)})();
 
@@ -79,10 +80,13 @@ renderMe=async function(){
   const foot=$('#view .mefoot');if(!foot||$('#view .pushcard'))return;
   const st=await pushState();if(st==='unsupported')return;
   const card=document.createElement('div');card.className='pushcard';
-  const txt={on:['알림 켜짐','새 채팅·가격 제안·댓글이 오면 휴대폰으로 알려드려요'],off:['휴대폰 알림 받기','새 채팅이 와도 앱을 열어야만 알 수 있어요'],
+  const txt={on:['알림 켜짐','새 채팅·가격 제안·댓글이 오면 알려드려요'],off:['휴대폰 알림 받기','새 채팅이 와도 앱을 열어야만 알 수 있어요'],
     denied:['알림이 차단돼 있어요','휴대폰 설정 → 알림에서 이 앱(또는 브라우저)을 허용해 주세요'],install:['휴대폰 알림 받기','아이폰은 홈 화면에 설치하면 알림을 받을 수 있어요']}[st];
   const btn=st==='on'?'<button class="btn sm ghost" data-a="test">시험 알림</button>':st==='denied'?'':`<button class="btn sm" data-a="${st==='install'?'install':'on'}">${st==='install'?'설치하기':'켜기'}</button>`;
   card.innerHTML=`<div class="ic">${st==='on'?'🔔':'🔕'}</div><div class="tx"><b>${txt[0]}</b><small>${txt[1]}${st==='on'?' · <u data-a="off" style="cursor:pointer">끄기</u>':''}</small></div>${btn}`;
+  if(st==='on'){const tx=card;tx.insertAdjacentHTML('beforeend',`<label class="npt"><input type="checkbox" id="npToggle" ${me.new_post_push!==false?'checked':''}> 새 물건·나눔 올라오면 알림 <span>(하루 최대 3번, 밤엔 안 보내요)</span></label>`);
+    tx.querySelector('#npToggle').onchange=async e=>{const v=e.target.checked;const {error}=await sb.from('profiles').update({new_post_push:v}).eq('id',me.id);
+      if(error){e.target.checked=!v;return toast('바꾸지 못했어요')}me.new_post_push=v;toast(v?'새 글 알림을 켰어요':'새 글 알림을 껐어요. 채팅 알림은 그대로 와요')}}
   foot.before(card);
   card.onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
     if(a==='on'){if(await enablePush())renderMe()}
@@ -94,7 +98,7 @@ renderMe=async function(){
 // 처음 한 번: "알림 받을까요?" 물어보기 (홈 화면 앱이거나 안드로이드일 때)
 function pushAskSheet(){
   openSheet(`<div class="pushsheet"><div class="big">🔔</div><h3>새 채팅이 오면 알려드릴까요?</h3>
-    <p>앱을 닫아 둬도 채팅, 가격 제안, 내 글의 댓글을<br>카톡처럼 휴대폰 알림으로 받을 수 있어요.</p>
+    <p>앱을 닫아 둬도 채팅, 가격 제안, 내 글의 댓글,<br>새로 올라온 물건·나눔 소식을 휴대폰으로 받아요.</p>
     <button class="btn block" id="pushGo">알림 켜기</button><button class="later" id="pushLater">나중에 할게요</button></div>`);
   $('#pushGo').onclick=async()=>{closeSheet();await enablePush()};
   $('#pushLater').onclick=()=>{try{localStorage.setItem(PUSH_ASK_KEY,String(Date.now()))}catch(e){}closeSheet()};
